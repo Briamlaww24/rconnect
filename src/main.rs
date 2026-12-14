@@ -22,35 +22,35 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     }
 
     // Argumentos de linea de comandos
-    let action = args().nth(1).expect("No se han proporcionado acciones");
+    let mut action = args().nth(1);
+    Some(action);
 
     match action.as_str() {
-        "into" => {
-            let host = args().nth(2).expect("No se ah proporcionado un host");
-            connect(check_config, &host.as_str())?;
+        "list" => {
+            list_host(check_config)?;
         }
         "add" => {
-            let host = args().nth(2).expect("No se ah proporcionado un host");
-            let ip = args().nth(3).expect("No se ah proporcionado una ip");
-            add_host(check_config, Some(&host), Some(&ip))?;
+            let host = args().nth(2);
+            let ip = args().nth(3);
+            add_host(check_config, &host, &ip)?;
         }
         "delete" => {
-            let host = args().nth(2).expect("No se ah proporcionado un host");
-            delete_host(check_config, Some(&host))?;
+            let host = args().nth(2);
+            delete_host(check_config, &host)?;
         }
         "clean_hosts" => {
             clean_hosts(check_config)?;
         }
-        "list" => {
-            list_host(check_config)?;
-        }
-        _ => {
+        "--help" => {
             eprintln!("USAGE:");
             eprintln!("into -> Conectarse a hosts guardados: rconnect into <nombre>");
             eprintln!("list -> Listar todos los hosts guardados: rconnect list");
             eprintln!("add -> Añadir nuevos hosts: rconnect add <nombre> <ip>");
             eprintln!("delete -> Borrar hosts guardados: rconnect delete <nombre>");
             eprintln!("clean_hosts -> Borrar todos los hosts guardados: rconnect clean_hosts");
+        }
+        _ => {
+            connect(check_config, &action.as_str())?;
         }
     }
 
@@ -78,8 +78,8 @@ fn create_config() -> Result<(), Box<dyn std::error::Error>> {
 
 fn add_host(
     config_path: PathBuf,
-    new_host: Option<&str>,
-    new_ip: Option<&str>,
+    new_host: &Option<String>,
+    new_ip: &Option<String>,
 ) -> Result<(), Box<dyn std::error::Error>> {
     // Leer el config y crear un HashMap
     let config_file = fs::read_to_string(&config_path)?;
@@ -88,12 +88,12 @@ fn add_host(
     // Insertar el nuevo host en el HashMap
     if let (Some(host), Some(ip)) = (new_host, new_ip) {
         // Lanzar error si la key ya existe en la config
-        if config_content.contains_key(host) {
+        if config_content.contains_key(host.as_str()) {
             eprintln!("RCONNECT:");
             eprintln!("- El nombre de host que se intentaba añadir ya existe");
             return Err("Dato Duplicado".into());
         }
-        config_content.insert(host, ip);
+        config_content.insert(host.as_str(), ip.as_str());
         // Guardar la config
         let json_file = serde_json::to_string_pretty(&config_content)?;
         fs::write(&config_path, &json_file)?;
@@ -109,7 +109,7 @@ fn add_host(
 
 fn delete_host(
     config_path: PathBuf,
-    deleted_host: Option<&str>,
+    deleted_host: &Option<String>,
 ) -> Result<(), Box<dyn std::error::Error>> {
     // Leer la config y crear el HashMap
     let config_file = fs::read_to_string(&config_path)?;
@@ -117,7 +117,7 @@ fn delete_host(
 
     // Borrar el host indicado
     if let Some(deleted) = deleted_host {
-        match config_content.remove(deleted) {
+        match config_content.remove(deleted.as_str()) {
             Some(old_host) => println!("Host {:?} Borrado!", old_host),
             None => {
                 eprintln!("RCONNECT:");
@@ -136,9 +136,16 @@ fn connect(config_path: PathBuf, host: &str) -> Result<(), Box<dyn std::error::E
     // Leer la config y crear el HashMap
     let config_file = fs::read_to_string(&config_path)?;
     let config_content: HashMap<&str, &str> = serde_json::from_str(&config_file)?;
-
+    // Declarar el comando de conección
     let mut connection_var = Command::new("ssh");
-    connection_var.arg(config_content[host]).status()?;
+
+    if config_content.contains_key(host) {
+        connection_var.arg(config_content[host]).status()?;
+    } else {
+        eprintln!("RCONNECT:");
+        eprintln!("- El host al que intenta conectarse no existe");
+        return Err("Host Invalido".into());
+    }
 
     Ok(())
 }
