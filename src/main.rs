@@ -1,4 +1,5 @@
 use dirs::config_dir;
+use serde_json;
 use std::{
     collections::HashMap,
     env::args,
@@ -36,6 +37,9 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         "into" => {
             let host = args().nth(2).expect("No se ah proporcio()nado un host");
             connect(check_config, &host.as_str())?;
+        }
+        "clean_hosts" => {
+            clean_hosts(check_config)?;
         }
         _ => {
             println!("USAGE:");
@@ -124,6 +128,17 @@ fn connect(config_path: PathBuf, host: &str) -> Result<(), Box<dyn std::error::E
 
     let mut connection_var = Command::new("ssh");
     connection_var.arg(config_content[host]).status()?;
+
+    Ok(())
+}
+
+fn clean_hosts(config_path: PathBuf) -> Result<(), Box<dyn std::error::Error>> {
+    // Leer la config y crear el HashMap
+    let config_content: HashMap<&str, &str> = HashMap::new();
+    let json_file = serde_json::to_string_pretty(&config_content)?;
+    fs::write(&config_path, &json_file)?;
+
+    println!("Todos los hosts han sido removidos");
 
     Ok(())
 }
