@@ -253,13 +253,16 @@ jobs:
         run: |
           cargo deb --no-build --no-strip --target ${{ matrix.target }}
           cargo generate-rpm --target ${{ matrix.target }}
+      - name: Flatten Linux packages for the GitHub Release
+        run: |
+          mkdir -p release-artifacts
+          find target -type f \( -name '*.deb' -o -name '*.rpm' \) -exec cp {} release-artifacts/ \;
+          test "$(find release-artifacts -maxdepth 1 -type f | wc -l)" -eq 2
       - name: Upload Linux packages
         uses: actions/upload-artifact@v7
         with:
           name: artifacts-linux-packages-${{ matrix.target }}
-          path: |
-            target/**/debian/*.deb
-            target/${{ matrix.target }}/generate-rpm/*.rpm
+          path: release-artifacts/*
           if-no-files-found: error
 
   # Determines if we should publish/announce
