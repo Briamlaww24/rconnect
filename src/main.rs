@@ -18,7 +18,6 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     // Si no existe genera archivo de configuración
     if !check_config.exists() {
         create_config()?;
-    } else {
     }
 
     // Argumentos de linea de comandos
@@ -42,10 +41,10 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         }
         "--help" | "" => {
             eprintln!("USAGE:");
-            eprintln!("into -> Conectarse a hosts guardados: rconnect into <nombre>");
+            eprintln!("<host> -> Conectarse a hosts guardados: rconnect <host>");
             eprintln!("list -> Listar todos los hosts guardados: rconnect list");
-            eprintln!("add -> Añadir nuevos hosts: rconnect add <nombre> <ip>");
-            eprintln!("delete -> Borrar hosts guardados: rconnect delete <nombre>");
+            eprintln!("add -> Añadir nuevos hosts: rconnect add <host> <ip>");
+            eprintln!("delete -> Borrar hosts guardados: rconnect delete <host>");
             eprintln!("clean_hosts -> Borrar todos los hosts guardados: rconnect clean_hosts");
         }
         _ => {
