@@ -2,7 +2,22 @@
 name = "rconnect"
 version = "0.1.0"
 edition = "2024"
+authors = ["Briamlaww24 <lawlietbriam@gmail.com>"]
+description = "Simple ssh connections manager"
+homepage = "https://github.com/Briamlaww24/rconnect"
+repository = "https://github.com/Briamlaww24/rconnect.git"
+
+[package.metadata.wix]
+upgrade-guid = "4B203DE9-5FCE-493C-BD03-C43CE8C7EDB6"
+path-guid = "F4092E7B-BE68-4618-8912-A330164529DF"
+license = false
+eula = false
 
 [dependencies]
 dirs = "7.0.0"
 serde_json = "1.0.157"
+
+# The profile that 'dist' will build with
+[profile.dist]
+inherits = "release"
+lto = "thin"
