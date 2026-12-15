@@ -22,8 +22,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     }
 
     // Argumentos de linea de comandos
-    let mut action = args().nth(1);
-    Some(action);
+    let action: String = args().nth(1).unwrap_or_default();
 
     match action.as_str() {
         "list" => {
@@ -41,7 +40,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         "clean_hosts" => {
             clean_hosts(check_config)?;
         }
-        "--help" => {
+        "--help" | "" => {
             eprintln!("USAGE:");
             eprintln!("into -> Conectarse a hosts guardados: rconnect into <nombre>");
             eprintln!("list -> Listar todos los hosts guardados: rconnect list");
@@ -127,6 +126,10 @@ fn delete_host(
         // Guardar la config
         let json_file = serde_json::to_string_pretty(&config_content)?;
         fs::write(&config_path, &json_file)?;
+    } else {
+        eprintln!("RCONNECT:");
+        eprintln!("- No se han proporcionado hosts para borrar");
+        return Err("Argumento faltante".into());
     }
 
     Ok(())
