@@ -251,14 +251,14 @@ jobs:
         run: cross build --release --locked --target ${{ matrix.target }}
       - name: Create Debian and Fedora packages
         run: |
-          cargo deb --no-build --target ${{ matrix.target }}
+          cargo deb --no-build --no-strip --target ${{ matrix.target }}
           cargo generate-rpm --target ${{ matrix.target }}
       - name: Upload Linux packages
         uses: actions/upload-artifact@v7
         with:
           name: artifacts-linux-packages-${{ matrix.target }}
           path: |
-            target/debian/*.deb
+            target/**/debian/*.deb
             target/${{ matrix.target }}/generate-rpm/*.rpm
           if-no-files-found: error
 
