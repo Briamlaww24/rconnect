@@ -2,7 +2,6 @@ use clap::{Parser, Subcommand};
 use dirs::config_dir;
 use std::{
     collections::HashMap,
-    env::args,
     fs::{self},
     path::PathBuf,
 };
@@ -34,9 +33,9 @@ enum Commands {
     /// Lista todos los hosts guardados
     List,
     /// Añade nuevos hosts, uso: rconnect add <host> <ip>
-    Add,
+    Add { host: String, ip: String },
     /// Borra hosts guardados, uso: rconnect delete <host>
-    Delete,
+    Delete { host: String },
     /// Borra todos los hosts guardados
     CleanHosts,
     /// Genera la configuracion de autocompletado
@@ -66,14 +65,11 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         Commands::List => {
             list_host(check_config)?;
         }
-        Commands::Add => {
-            let host = args().nth(2);
-            let ip = args().nth(3);
-            add_host(check_config, &host, &ip)?;
+        Commands::Add { host, ip } => {
+            add_host(check_config, &Some(host), &Some(ip))?;
         }
-        Commands::Delete => {
-            let host = args().nth(2);
-            delete_host(check_config, &host)?;
+        Commands::Delete { host } => {
+            delete_host(check_config, &Some(host))?;
         }
         Commands::CleanHosts => {
             clean_hosts(check_config)?;

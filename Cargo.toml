@@ -1,6 +1,6 @@
 [package]
 name = "rconnect"
-version = "0.1.7"
+version = "0.1.8"
 edition = "2024"
 authors = ["Briamlaww24 <lawlietbriam@gmail.com>"]
 description = "Simple ssh connections manager"
