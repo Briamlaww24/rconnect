@@ -75,10 +75,10 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             clean_hosts(check_config)?;
         }
         Commands::Completions => {
-            install_completions();
+            install_completions()?;
         }
         Commands::Other(args) => {
-            let action: &str = args[1].as_str();
+            let action: &str = args[0].as_str();
             connect(check_config, &action)?;
         }
     }

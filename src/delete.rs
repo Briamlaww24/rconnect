@@ -11,10 +11,11 @@ pub fn delete_host(
     // Borrar el host indicado
     if let Some(deleted) = deleted_host {
         match config_content.remove(deleted.as_str()) {
-            Some(old_host) => println!("Host {:?} Borrado!", old_host),
+            Some(old_host) => println!("Host {}: {} Borrado!", deleted, old_host),
             None => {
                 eprintln!("RCONNECT:");
                 eprintln!("- El host que intentaba borrar no existia");
+                return Err("Host inexistente".into());
             }
         }
         // Guardar la config
