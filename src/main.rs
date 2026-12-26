@@ -1,4 +1,4 @@
-use clap::{Parser, Subcommand};
+use clap::{Parser, Subcommand, value_parser};
 use dirs::config_dir;
 use std::{
     collections::HashMap,
@@ -6,20 +6,14 @@ use std::{
     path::PathBuf,
 };
 
-mod add;
-mod clean;
 mod completions;
 mod config;
-mod connection;
-mod delete;
-mod list;
-use crate::add::add_host;
-use crate::clean::clean_hosts;
+mod input;
+mod manage;
 use crate::completions::install_completions;
 use crate::config::create_config;
-use crate::connection::connect;
-use crate::delete::delete_host;
-use crate::list::list_host;
+use crate::input::ask_input;
+use crate::manage::{add_host, clean_hosts, connect, delete_host, list_host};
 
 // Autocompletado de linea de comandos
 #[derive(Parser)]
@@ -33,9 +27,20 @@ enum Commands {
     /// Lista todos los hosts guardados
     List,
     /// Añade nuevos hosts, uso: rconnect add <host> <ip>
-    Add { host: String, ip: String },
+    Add {
+        /// Nombre del nuevo host que sera asociado
+        host: Option<String>,
+        /// Usuario e ip del nuevo host que sera asociado
+        ip: Option<String>,
+        /// Puerto de conexión del host
+        #[arg(long, default_value_t = 22, value_parser = value_parser!(u16).range(1..))]
+        port: u16,
+    },
     /// Borra hosts guardados, uso: rconnect delete <host>
-    Delete { host: String },
+    Delete {
+        /// Nombre del host que sera borrado
+        host: Option<String>,
+    },
     /// Borra todos los hosts guardados
     CleanHosts,
     /// Genera la configuracion de autocompletado
@@ -65,11 +70,24 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         Commands::List => {
             list_host(check_config)?;
         }
-        Commands::Add { host, ip } => {
-            add_host(check_config, &Some(host), &Some(ip))?;
+        Commands::Add { host, ip, port } => {
+            let host = match host {
+                Some(host) => host,
+                None => ask_input("Ingrese el nombre del host: ")?.parse()?,
+            };
+            let ip = match ip {
+                Some(ip) => ip,
+                None => ask_input("Ingrese la ip del host que desea registrar: ")?.parse()?,
+            };
+
+            add_host(check_config, &host, &ip, port)?;
         }
         Commands::Delete { host } => {
-            delete_host(check_config, &Some(host))?;
+            let host = match host {
+                Some(host) => host,
+                None => ask_input("Ingrese el nombre del host que desea borrar: ")?.parse()?,
+            };
+            delete_host(check_config, &host)?;
         }
         Commands::CleanHosts => {
             clean_hosts(check_config)?;
@@ -79,7 +97,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         }
         Commands::Other(args) => {
             let action: &str = args[0].as_str();
-            connect(check_config, &action)?;
+            connect(check_config, action)?;
         }
     }
 

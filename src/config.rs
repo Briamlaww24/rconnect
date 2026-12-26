@@ -11,7 +11,7 @@ pub fn create_config() -> Result<(), Box<dyn std::error::Error>> {
 
     //Crear archivo de configuración
     let config_path = app_dir.join("rconfig.json");
-    let config_content: HashMap<&str, &str> = HashMap::new();
+    let config_content: HashMap<String, Vec<String>> = HashMap::new();
 
     // Escribirlo en el sistema
     let json_file = serde_json::to_string_pretty(&config_content)?;
